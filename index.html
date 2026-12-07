@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="내가 예매한 좌석의 시야를 가기 전에 한눈에! 특별관 좌석별 시야 사진을 확인하는 무비마스터피스.">
+<meta name="theme-color" content="#f7f1e8">
+<title>무비마스터피스 | 영화관 좌석 시야 확인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f1e8;--ink:#2a1620;--mute:#7a6670;--card:#fffdf8;--line:#e6d9c8;--edge:#3a2630;--accent:#8e2a3f;--gbg:#d3ead8;--mbg:#f6e2b0;--bbg:#f0cbc4;--good:#2f8a5c;--mid:#c8921f;--bad:#b8402f;--sky:#2a1620;--skyink:#f7ecd9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#140b10;--ink:#f4e9dc;--mute:#b39ba4;--card:#21131a;--line:#3d2631;--edge:#b39ba4;--accent:#e0788d;--gbg:#1f4a35;--mbg:#54410f;--bbg:#5a2a24;--good:#5fcf95;--mid:#e8b24a;--bad:#ee7f6e;--sky:#0c0508;--skyink:#f4e9dc}}
+:root[data-theme="dark"]{--bg:#140b10;--ink:#f4e9dc;--mute:#b39ba4;--card:#21131a;--line:#3d2631;--edge:#b39ba4;--accent:#e0788d;--gbg:#1f4a35;--mbg:#54410f;--bbg:#5a2a24;--good:#5fcf95;--mid:#e8b24a;--bad:#ee7f6e;--sky:#0c0508;--skyink:#f4e9dc}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(900px 420px at 85% -80px,color-mix(in srgb,var(--accent) 14%,transparent),transparent) no-repeat,var(--bg);color:var(--ink);font-family:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.55}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px max(16px,calc((100% - 820px)/2));display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.logo{text-decoration:none;font-size:1.25rem;font-weight:800;line-height:1;color:var(--ink);letter-spacing:-.04em}
+.logo b{color:var(--accent)}
+[hidden]{display:none!important}
+.card{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;color:var(--ink);text-decoration:none}
+.card span{color:var(--accent);font-weight:600;font-size:.9rem}
+.back{display:inline-block;margin-bottom:10px;color:var(--mute);text-decoration:none;font-size:.9rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;gap:4px;padding:18px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;text-align:center}
+.tile b{font-size:1.05rem}.tile span{font-size:.8rem;color:var(--accent);font-weight:600}
+.tile.off{opacity:.55}.tile.off span{color:var(--mute)}
+.sec{font-size:1rem;margin:24px 0 10px}
+.steps{margin:0;padding-left:1.2rem}.steps li{margin-bottom:10px;color:var(--mute);font-size:.92rem}.steps b{display:block;color:var(--ink);font-size:.98rem}
+.spl{display:grid;gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;color:var(--ink);text-decoration:none}
+.item b{font-size:1.02rem}.item span{font-size:.85rem;font-weight:600;color:var(--mute)}
+.item.on{border-color:var(--accent)}.item.on span{color:var(--accent)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{opacity:0;animation:rise .8s ease forwards}
+@media (prefers-reduced-motion:reduce){.rise{animation:none;opacity:1}}
+.lead{margin:0 0 12px;color:var(--mute);font-size:.95rem}
+.spec{display:grid;gap:10px}
+.spec div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}
+.spec b{font-size:1.02rem}
+.spec p{margin:4px 0 0;color:var(--mute);font-size:.9rem}
+.top nav a{color:inherit;text-decoration:none;padding:6px 12px;border-radius:99px}
+.top nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.tile:focus-visible,.card:focus-visible,.back:focus-visible,.logo:focus-visible,.top nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top nav{display:flex;gap:4px;font-weight:600;font-size:.88rem;color:var(--ink)}
+.rt{display:flex;align-items:center;gap:8px}
+.tg{width:36px;height:36px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.05rem;line-height:1;cursor:pointer;padding:0}
+.tg:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{text-align:left;padding:44px 16px 8px;max-width:820px;margin:0 auto}
+.hero h2{margin:0 0 10px;font-size:clamp(1.7rem,6vw,2.5rem);line-height:1.18;font-weight:800;letter-spacing:-.04em}
+.hero p{margin:0;color:var(--mute);font-size:1.02rem}
+main{max-width:820px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:1.4rem;line-height:1.3;margin:0 0 6px;font-weight:700}
+.sub{color:var(--mute);margin:0 0 14px;font-size:.95rem}
+.note{background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font-size:.84rem;color:var(--mute);margin-bottom:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;margin:0 0 10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1.5px solid var(--edge)}
+.hall{--w:44px;--h:40px;--g:5px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px 16px;overflow-x:auto}
+.inner{display:inline-block;min-width:100%}
+.screen{width:420px;height:46px;margin:0 auto 14px;border-top:5px solid var(--accent);border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 -14px 26px -12px rgba(224,120,141,.45);text-align:center;font-size:.85rem;font-weight:600;color:var(--mute);letter-spacing:.35em;padding:14px 0 0 .35em}
+.arrows{display:flex;justify-content:center;gap:90px;font-size:1.4rem;line-height:1;margin-bottom:10px;color:var(--mute)}
+.row{display:flex;align-items:stretch;gap:0;width:max-content;margin-left:auto;margin-right:auto}
+.rl{position:sticky;left:0;z-index:2;width:24px;text-align:center;font-size:.85rem;font-weight:700;background:var(--card)}
+.rl.r{position:static}
+.blk{display:flex;gap:var(--g)}
+.aisle{width:calc(var(--w)*1.3);flex:none;background:var(--bg)}
+.sp{width:var(--w);height:var(--h);margin-bottom:var(--g);flex:none}
+.rgap{height:calc(var(--h)*1.5);margin:0 auto var(--g);display:flex;align-items:center;justify-content:space-between;background:var(--bg);font-size:.8rem;font-weight:600;color:var(--mute)}
+.rgap.top{background:none;margin-bottom:8px;justify-content:flex-start}
+.door{display:inline-flex;color:var(--mute)}
+.door svg{width:34px;height:34px}
+.seat{width:var(--w);height:var(--h);margin-bottom:var(--g);flex:none;border:0;border-radius:9px 9px 5px 5px;padding:0;font:inherit;font-size:calc(var(--w)*.3);font-weight:600;color:var(--ink);cursor:pointer;background:var(--card)}
+.seat.n{background:var(--nbg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--mute)}.seat.p{background:var(--pbg);color:var(--pfg)}
+.seat:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.seat[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+:root{--wbg:#b9d9ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wbg:#1f4a8a}}
+:root[data-theme="dark"]{--wbg:#1f4a8a}
+:root{--nbg:#ebe4d6;--pbg:#8e2a3f;--pfg:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nbg:#3a2a33;--pbg:#e0788d;--pfg:#1a0c12}}
+:root[data-theme="dark"]{--nbg:#3a2a33;--pbg:#e0788d;--pfg:#1a0c12}
+.near{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1.5px solid var(--accent);background:none;color:var(--accent);border-radius:99px;padding:6px 12px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.seat.off{cursor:default}
+.seat.w{background:var(--wbg)}
+.hint{font-size:.8rem;color:var(--mute);margin:8px 2px 0;text-align:center}
+.zoom{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 8px;font-size:.85rem;color:var(--mute)}
+.zoom button{width:40px;height:36px;border:1.5px solid var(--edge);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:1.15rem;cursor:pointer}
+.zoom button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.panel h2{font-size:1.1rem;margin:0 0 4px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;color:#fff;font-size:.8rem;font-weight:600;margin-left:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stats div{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:.78rem;color:var(--mute)}
+.stats b{display:block;font-size:1.05rem;color:var(--ink)}
+.photo{border:2px dashed var(--line);border-radius:10px;min-height:130px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);font-size:.9rem;padding:12px}
+.tip{margin:10px 0 0;font-size:.92rem}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:.88rem;color:var(--mute)}
+footer p{margin:0 0 8px}footer b{color:var(--ink)}
+footer a{color:var(--accent);font-weight:600;word-break:break-all}
+.ft-sub{color:var(--ink);font-weight:600}
+.ft-h{margin:18px 0 8px;font-size:.95rem;color:var(--ink)}
+.ft-ol{margin:0;padding-left:1.3rem}.ft-ol li{margin-bottom:6px}
+.lz-box{position:relative;width:max-content;margin:12px auto 12px;padding:12px 6px 0;border:1.5px solid var(--accent);border-radius:8px}
+.lz-box::before{content:"라이트존";position:absolute;top:-10px;left:12px;background:var(--card);color:var(--accent);font-size:.74rem;font-weight:700;padding:0 6px}
+.legend i.lzi{background:none;border-color:var(--accent)}
+.lznote{margin:12px 2px 0;font-size:.92rem;font-weight:600;color:var(--accent)}
+.hall{--sc:.8}
+.abs{position:relative;width:calc(1530px*var(--sc));height:calc(440px*var(--sc));margin:0 auto}
+.ls{position:absolute;width:calc(28px*var(--sc));height:calc(22px*var(--sc));border:0;border-radius:calc(6px*var(--sc));padding:0;font:inherit;font-size:calc(10.5px*var(--sc));font-weight:600;color:#fff;cursor:default}
+.ls.ph{cursor:pointer;box-shadow:0 0 0 calc(2px*var(--sc)) var(--card),0 0 0 calc(4px*var(--sc)) var(--accent)}
+.ls[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:3px}
+.ls:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.t-a{background:#688a8a}.t-b{background:#ac9884;color:#2a1620}.t-c{background:#50689c}.t-k{background:#d4a85c;color:#2a1620}.t-p{background:#7062aa}.t-w{background:#4f7456}
+.ltd{position:absolute;width:calc(8px*var(--sc));height:calc(36px*var(--sc));border:calc(3px*var(--sc)) solid var(--mute);border-left:0}
+.ltd.l{border-left:calc(3px*var(--sc)) solid var(--mute);border-right:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#">무비마스터피스<b>.</b></a>
+  <div class="rt"><nav aria-label="영화관 구분"><a href="#megabox">메가박스</a><a href="#cgv">CGV</a><a href="#lotte">롯데시네마</a></nav><button type="button" class="tg" id="theme"></button></div>
+</header>
+<section class="hero">
+  <h2>앉기 전에 시야를 미리 확인하세요</h2>
+  <p>내가 예매한 좌석의 시야를 가기 전에 한눈에!</p>
+</section>
+<main>
+  <section id="home">
+    <h3 class="sec">특별관이란?</h3>
+    <p class="lead">일반 상영관보다 화면, 음향, 좌석이 더 특별한 상영관이에요. 어느 자리에 앉느냐에 따라 경험이 크게 달라져서 좌석 선택이 더 중요해요.</p>
+    <div class="spec">
+      <div><b>돌비시네마</b><p>Dolby Vision 영상과 Dolby Atmos 입체 음향을 함께 쓰는 상영관이에요. 선명한 명암과 소리의 방향감이 특징이에요.</p></div>
+      <div><b>IMAX</b><p>일반 상영관보다 훨씬 큰 스크린과 전용 음향 시스템을 쓰는 상영관이에요. 화면이 시야를 가득 채워요.</p></div>
+      <div><b>4DX</b><p>좌석이 움직이고 바람, 물보라, 향기 같은 효과가 더해지는 체험형 상영관이에요.</p></div>
+      <div><b>스크린X</b><p>정면 스크린에 더해 좌우 벽면까지 화면이 넓어지는 상영관이에요.</p></div>
+      <div><b>LED관</b><p>영사기 대신 LED 스크린을 쓰는 상영관이에요. 깊은 블랙과 선명한 색감이 특징이고, 롯데시네마의 광음LED처럼 사운드 특화관과 결합한 곳도 있어요.</p></div>
+      <div><b>광음시네마</b><p>롯데시네마의 사운드 특화관이에요. 강렬한 저음 중심의 사운드 시스템과 4K 레이저 영사기로 선명한 화질까지 함께 구현해요.</p></div>
+      <div><b>수퍼플렉스</b><p>롯데시네마의 대표 대형 스크린(PLF) 상영관이에요. 국내 최대급 스크린과 돌비 애트모스 사운드, 프리미엄 좌석을 갖춘 대형 상영관이에요.</p></div>
+    </div>
+    <h3 class="sec">이용 방법</h3>
+    <ol class="steps">
+      <li><b>영화관 고르기</b>오른쪽 위에서 극장을 고르고 상영관을 선택해요.</li>
+      <li><b>좌석 누르기</b>배치도에서 궁금한 좌석을 눌러요.</li>
+      <li><b>시야 확인하기</b>화면 거리, 시야각, 시야 사진을 한눈에 보세요.</li>
+    </ol>
+  </section>
+  <section id="chain" hidden>
+    <a class="back" href="#">← 처음으로</a>
+    <h1 id="chain-title"></h1>
+    <p class="sub">특별관을 선택해 주세요.</p>
+    <div class="spl" id="chain-list"></div>
+  </section>
+  <section id="dolby" hidden>
+    <a class="back" href="#megabox">← 메가박스 특별관</a>
+    <h1>DOLBY CINEMA</h1>
+    <p class="sub">상영관을 선택해 주세요.</p>
+    <a class="card" href="#coex-dolby"><b>코엑스</b><span>좌석 보기 →</span></a>
+    <p class="hint">다른 상영관은 차례로 추가할 예정이에요.</p>
+  </section>
+  <section id="imax" hidden>
+    <a class="back" href="#cgv">← CGV 특별관</a>
+    <h1>IMAX</h1>
+    <p class="sub">상영관을 선택해 주세요.</p>
+    <a class="card" href="#yongsan-imax"><b>용산아이파크몰</b><span>좌석 보기 →</span></a>
+    <p class="hint">다른 상영관은 차례로 추가할 예정이에요.</p>
+  </section>
+  <section id="splex" hidden>
+    <a class="back" href="#lotte">← 롯데시네마 특별관</a>
+    <h1>SPLEX(수퍼플렉스)</h1>
+    <p class="sub">상영관을 선택해 주세요.</p>
+    <a class="card" href="#wt-splex"><b>월드타워</b><span>좌석 보기 →</span></a>
+    <p class="hint">다른 상영관은 차례로 추가할 예정이에요.</p>
+  </section>
+  <div id="seat" hidden>
+  <a class="back" id="seat-back" href="#dolby">← DOLBY CINEMA</a>
+  <h1 id="seat-title">코엑스 메가박스 돌비시네마 좌석 시야</h1>
+  <p class="sub">색이 다른 좌석을 누르면 시야 사진을 볼 수 있어요.</p>
+  <div class="note">시안 단계예요. 시야 사진 좌석 표시는 예시이고, 실제 사진이 준비되면 교체해요.</div>
+  <div class="legend" id="legend"></div>
+  <div class="zoom"><span>크기</span><button type="button" id="zm" aria-label="작게">−</button><button type="button" id="zp" aria-label="크게">+</button></div>
+  <div class="hall" id="hall" role="group" aria-label="좌석 배치도">
+    <div class="inner">
+      <div class="screen">스크린</div>
+      <div id="grid"></div>
+    </div>
+  </div>
+  <p class="lznote" id="lznote" hidden>라이트존은 기존보다 1000원 저렴합니다.</p>
+  <p class="hint">좌우로 밀어서 전체 좌석을 볼 수 있어요.</p>
+  <section class="panel" id="panel" aria-live="polite">
+    <h2>좌석을 선택해 주세요</h2>
+    <p class="tip" style="color:var(--mute)">색이 다른 좌석을 누르면 여기에 시야 사진이 나와요.</p>
+  </section>
+  </div>
+  <footer>
+    <p><b>시야 사진을 가지고 계신가요?</b> <a href="mailto:moviemasterpiece4@gmail.com">moviemasterpiece4@gmail.com</a>으로 제보해주세요!</p>
+    <p class="ft-sub">여러분의 한 장이 하나의 영화관이 됩니다.</p>
+    <h3 class="ft-h">사진 제보 유의사항</h3>
+    <ol class="ft-ol">
+      <li>빈 화면의 스크린 사진과 불이 켜진 사진만 받아요(광고 중인 스크린은 저작권에 위배될 가능성이 있습니다!)</li>
+      <li>다른 사람의 얼굴이 나오지 않게 해주세요!</li>
+      <li>제보해주신 사진은 사이트에 공개됩니다!</li>
+    </ol>
+  </footer>
+</main>
+<script>
+var SPEC=[["A",[5,8],[1,8],[1,4]],["B",[4,8],[1,8],[1,5]],["C",[2,8],[1,8],[1,7]],["D",[1,8],[1,8],[1,8]],
+["E",[1,8],[1,8],[1,8]],["F",[1,8],[1,8],[1,8]],["G",[1,8],[1,8],[1,8]],["H",[1,8],[1,8],[1,8]],["I",[1,8],[1,8],[1,8]],["J",[1,8],[1,8],[1,8]],["K",[1,8],[1,8],[1,8]],
+["L",[1,8],[1,8],[1,8],{0:[2],2:[7]}],"gap",
+["M",[2,8],[1,8],[1,7]],["N",[1,8],[1,8],[1,8]],["O",[1,8],null,[1,8]],["P",[1,8],null,[1,8]],["Q",[1,8],null,[1,8]],["R",[2,8],null,[1,7]]];
+var IMAX=["..|ooooooooooooo|.www..www.ooooo|ooooooooooooo|..", "..|ooooooooooooo|ooooooooooooooo|ooooooooooooo|..", "..|ooooooooooooo|ooooooooooooooo|ooooooooooooo|..", "..|ooooooooooooo|ooooooooooooooo|ooooooooooooo|..", "..|ooooooooooooo|oooooooooooooo.|ooooooooooooo|..", "..|oooooooooooo.|oooooooooooooo.|oooooooooooo.|..", "..|oooooooooooo.|oooooooooooooo.|oooooooooooo.|..", "..|oooooooooooo.|oooooooooooooo.|oooooooooooo.|..", "oo|oooooooooooo.|oooooooooooooo.|oooooooooooo.|oo", "oo|oooooooooooo.|oooooooooooooo.|oooooooooooo.|oo", "oo|oooooooooooo.|oooooooooooooo.|oooooooooooo.|oo", "oo|oooooooooooo.|oooooooooooooo.|oooooooooooo.|oo", "oo|oooooooooooo.|oooooooooooooo.|oooooooooooo.|oo", "oo|oooooooooooo.|oooooooooooooo.|oooooooooooo.|oo", "oo|oooooooooooo.|oooooooooooooo.|oooooooooooo.|oo", "oo|oooooo.......|...............|......oooooo.|oo"];
+var grid=document.getElementById("grid"),panel=document.getElementById("panel"),h=document.getElementById("hall"),scr=document.querySelector(".screen"),cur=null,HALL=null,PANEL0=panel.innerHTML;
+function sp(){var s=document.createElement("span");s.className="sp";return s}
+function aisle(){var a=document.createElement("span");a.className="aisle";return a}
+var ICO_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h12M11 8l4 4-4 4M19 4v16M16 4h6M16 20h6"/></svg>',ICO_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H9M13 8l-4 4 4 4M5 4v16M2 4h6M2 20h6"/></svg>';
+
+function door(side){var s=document.createElement("span");s.className="door";s.setAttribute("role","img");s.setAttribute("aria-label","출입구");s.innerHTML=side==="L"?ICO_L:ICO_R;return s}
+function mkSeat(L,n,wc,ph){
+  var d={wc:wc,ph:ph,L:L,n:n},bt=document.createElement("button");
+  bt.type="button";bt.className="seat "+(wc?"w":(ph?"p":"n"));bt.textContent=L+n;
+  bt.setAttribute("aria-label",L+"열 "+n+"번 "+(wc?"장애인석":(ph?"시야 사진 좌석":"일반석")));bt.setAttribute("aria-pressed","false");
+  if(ph&&!wc){bt.onclick=function(){show(bt,d)}}else{bt.classList.add("off");bt.tabIndex=-1;bt.setAttribute("aria-disabled","true")}
+  return bt}
+function buildDolby(){
+  var top=document.createElement("div");top.className="rgap top";top.appendChild(door("R"));grid.appendChild(top);
+  SPEC.forEach(function(s0){
+    if(s0==="gap"){var g=document.createElement("div");g.className="rgap";g.appendChild(door("L"));g.appendChild(document.createElement("span"));g.appendChild(door("R"));grid.appendChild(g);return}
+    var L=s0[0],row=document.createElement("div"),k=0;row.className="row";
+    for(var b=0;b<3;b++){
+      if(b>0)row.appendChild(aisle());
+      var blk=document.createElement("div");blk.className="blk";var rg=s0[b+1],holes=(s0[4]&&s0[4][b])||[];
+      var ex=[];for(var c=1;c<=8;c++){if(rg&&c>=rg[0]&&c<=rg[1]&&holes.indexOf(c)<0)ex.push(c)}
+      for(var c=1;c<=8;c++){
+        if(ex.indexOf(c)<0){blk.appendChild(sp());continue}
+        var num=b*8+c,ph=(c===ex[0]||c===ex[ex.length-1]||(b===1&&c===5));
+        blk.appendChild(mkSeat(L,num,(L==="L"&&(num===1||num===24)),ph));
+      }
+      row.appendChild(blk)}
+    grid.appendChild(row)})}
+function buildImax(){
+  var LET="ABCDEFGHIJKLMNOP",box=null;
+  IMAX.forEach(function(s,i){
+    var L=LET[i],row=document.createElement("div"),k=0,idx=0;row.className="row";
+    s.split("|").forEach(function(bs,b){
+      if(b>0)row.appendChild(aisle());
+      var blk=document.createElement("div");blk.className="blk";
+      var chs=bs.split(""),ex=[];chs.forEach(function(ch,x){if(ch!==".")ex.push(x)});var mid=Math.floor(chs.length/2);
+      chs.forEach(function(ch,x){idx++;
+        if(ch==="."){blk.appendChild(sp());return}
+        blk.appendChild(mkSeat(L,idx,ch==="w",(((b===0||b===4)?((L==="K"||L==="N")&&(b===0?x===1:x===0)):(x===ex[0]||x===ex[ex.length-1]||(b===2&&x===mid))))))});
+      row.appendChild(blk)});
+    if(i<2){if(!box){box=document.createElement("div");box.className="lz-box";grid.appendChild(box)}box.appendChild(row)}else grid.appendChild(row)})}
+var LT=[["A",175,[[5,290,"a"],[6,322,"a"],[7,353,"a"],[8,385,"a"],[12,537,"a"],[13,569,"a"],[14,600,"a"],[15,632,"a"],[16,664,"a"],[17,696,"a"],[20,816,"a"],[21,847,"a"],[22,879,"a"],[23,911,"a"],[24,942,"a"],[25,974,"a"],[27,1062,"a"],[28,1094,"a"],[29,1125,"a"],[30,1157,"a"],[31,1189,"a"],[32,1220,"a"],[36,1373,"a"],[37,1405,"a"],[38,1436,"a"],[39,1468,"a"]]],["B",208,[[3,226,"b"],[4,258,"b"],[5,290,"b"],[6,322,"b"],[7,353,"b"],[8,385,"b"],[10,473,"b"],[11,505,"b"],[12,537,"b"],[13,569,"b"],[14,600,"b"],[15,632,"b"],[16,664,"b"],[17,696,"b"],[19,784,"b"],[20,816,"b"],[21,847,"b"],[22,879,"b"],[23,911,"b"],[24,942,"b"],[25,974,"b"],[26,1006,"b"],[27,1062,"b"],[28,1094,"b"],[29,1125,"b"],[30,1157,"b"],[31,1189,"b"],[32,1220,"b"],[33,1252,"b"],[34,1284,"b"],[36,1373,"b"],[37,1405,"b"],[38,1436,"b"],[39,1468,"b"],[40,1500,"b"],[41,1532,"b"]]],["C",240,[[1,163,"c"],[2,195,"c"],[3,226,"c"],[4,258,"c"],[5,290,"c"],[6,322,"c"],[7,353,"c"],[8,385,"c"],[9,441,"c"],[10,473,"c"],[11,505,"c"],[12,537,"c"],[13,569,"c"],[14,600,"c"],[15,632,"c"],[16,664,"c"],[17,696,"c"],[18,752,"c"],[19,784,"c"],[20,816,"c"],[21,847,"c"],[22,879,"c"],[23,911,"c"],[24,942,"c"],[25,974,"c"],[26,1006,"c"],[27,1062,"c"],[28,1094,"c"],[29,1125,"c"],[30,1157,"c"],[31,1189,"c"],[32,1220,"c"],[33,1252,"c"],[34,1284,"c"],[35,1316,"c"],[36,1373,"c"],[37,1405,"c"],[38,1436,"c"],[39,1468,"c"],[40,1500,"c"],[41,1532,"c"],[42,1563,"c"],[43,1595,"c"]]],["D",272,[[1,163,"c"],[2,195,"c"],[3,226,"c"],[4,258,"c"],[5,290,"c"],[6,322,"c"],[7,353,"c"],[8,385,"c"],[9,441,"c"],[10,473,"c"],[11,505,"c"],[12,537,"c"],[13,569,"c"],[14,600,"c"],[15,632,"c"],[16,664,"c"],[17,696,"c"],[18,752,"c"],[19,784,"c"],[20,816,"c"],[21,847,"c"],[22,879,"c"],[23,911,"c"],[24,942,"c"],[25,974,"c"],[26,1006,"c"],[27,1062,"c"],[28,1094,"c"],[29,1125,"c"],[30,1157,"c"],[31,1189,"c"],[32,1220,"c"],[33,1252,"c"],[34,1284,"c"],[35,1316,"c"],[36,1373,"c"],[37,1405,"c"],[38,1436,"c"],[39,1468,"c"],[40,1500,"c"],[41,1532,"c"],[42,1563,"c"],[43,1595,"c"]]],["E",304,[[1,163,"c"],[2,195,"c"],[3,226,"c"],[4,258,"c"],[5,290,"c"],[6,322,"c"],[7,353,"c"],[8,385,"c"],[9,441,"c"],[10,473,"c"],[11,505,"c"],[12,537,"c"],[13,569,"c"],[14,600,"c"],[15,632,"c"],[16,664,"c"],[17,696,"c"],[18,752,"c"],[19,784,"c"],[20,816,"c"],[21,847,"c"],[22,879,"c"],[23,911,"c"],[24,942,"c"],[25,974,"c"],[26,1006,"c"],[27,1062,"c"],[28,1094,"c"],[29,1125,"c"],[30,1157,"c"],[31,1189,"c"],[32,1220,"c"],[33,1252,"c"],[34,1284,"c"],[35,1316,"c"],[36,1373,"c"],[37,1405,"c"],[38,1436,"c"],[39,1468,"c"],[40,1500,"c"],[41,1532,"c"],[42,1563,"c"],[43,1595,"c"]]],["F",336,[[1,163,"c"],[2,195,"c"],[3,226,"c"],[4,258,"c"],[5,290,"c"],[6,322,"c"],[7,353,"c"],[8,385,"c"],[11,470,"k"],[12,503,"k"],[13,556,"k"],[14,588,"k"],[15,640,"k"],[16,672,"k"],[20,782,"k"],[21,814,"k"],[22,866,"k"],[23,898,"k"],[24,951,"k"],[25,983,"k"],[28,1085,"k"],[29,1117,"k"],[30,1169,"k"],[31,1201,"k"],[32,1253,"k"],[33,1285,"k"],[36,1373,"c"],[37,1405,"c"],[38,1436,"c"],[39,1468,"c"],[40,1500,"c"],[41,1532,"c"],[42,1563,"c"],[43,1595,"c"]]],["G",405,[[1,163,"c"],[2,195,"c"],[3,226,"c"],[4,258,"c"],[5,290,"c"],[6,322,"c"],[7,353,"c"],[8,385,"c"],[11,470,"k"],[12,503,"k"],[13,556,"k"],[14,588,"k"],[15,640,"k"],[16,672,"k"],[20,782,"k"],[21,814,"k"],[22,866,"k"],[23,898,"k"],[24,951,"k"],[25,983,"k"],[28,1085,"k"],[29,1117,"k"],[30,1169,"k"],[31,1201,"k"],[32,1253,"k"],[33,1285,"k"],[36,1373,"c"],[37,1405,"c"],[38,1436,"c"],[39,1468,"c"],[40,1500,"c"],[41,1532,"c"],[42,1563,"c"],[43,1595,"c"]]],["H",464,[[5,290,"w"],[6,322,"w"],[7,353,"w"],[12,537,"p"],[13,569,"p"],[14,600,"p"],[15,632,"p"],[21,847,"p"],[22,879,"p"],[23,911,"p"],[24,942,"p"],[29,1125,"p"],[30,1157,"p"],[31,1189,"p"],[32,1220,"p"],[36,1373,"p"],[37,1405,"p"],[38,1436,"p"]]],["I",554,[[5,352,"p"],[6,384,"p"],[9,504,"p"],[10,537,"p"],[14,664,"p"],[15,696,"p"],[18,816,"p"],[19,848,"p"],[22,943,"p"],[23,975,"p"],[27,1126,"p"],[28,1158,"p"],[31,1253,"p"],[32,1285,"p"],[34,1348,"p"],[35,1380,"p"],[38,1500,"p"],[39,1532,"p"]]]],DOORS=[[105, 142, "]"], [100, 365, "]"], [153, 500, "]"], [655, 500, "]"], [1087, 500, "]"], [1587, 500, "]"]];
+function bi(x){return x<410?0:x<725?1:x<1040?2:x<1345?3:4}
+function buildLotte(){
+  var w=document.createElement("div");w.className="abs";
+  LT.forEach(function(r){var g=[[],[],[],[],[]];r[2].forEach(function(s){g[bi(s[1])].push(s)});
+    g.forEach(function(a,i){if(!a.length)return;a[0][3]=1;a[a.length-1][3]=1;if(i===2)a[Math.floor(a.length/2)][3]=1});var pv=r[2].filter(function(s){return s[2]==="p"}),sets=[],cs=null;pv.forEach(function(s,i){if(!cs||s[1]-pv[i-1][1]>40){cs=[];sets.push(cs)}cs.push(s);s[3]=0});sets.forEach(function(a){a[a.length>=3?Math.floor(a.length/2):0][3]=1});
+    r[2].forEach(function(s){var ph=!!s[3]&&s[2]!=="w",bt=document.createElement("button"),d={L:r[0],n:s[0],wc:s[2]==="w"};
+      bt.type="button";bt.className="ls t-"+s[2]+(ph?" ph":"");bt.textContent=r[0]+s[0];
+      bt.style.left="calc("+(s[1]-90-14)+"px*var(--sc))";bt.style.top="calc("+(r[1]-150-11)+"px*var(--sc))";
+      bt.setAttribute("aria-label",r[0]+"열 "+s[0]+"번"+(d.wc?" 장애인석":""));bt.setAttribute("aria-pressed","false");
+      if(ph){bt.onclick=function(){show(bt,d)}}else{bt.tabIndex=-1;bt.setAttribute("aria-disabled","true")}
+      w.appendChild(bt)})});
+  DOORS.forEach(function(d){var e=document.createElement("span");e.className="ltd"+(d[2]==="["?" l":"");e.setAttribute("role","img");e.setAttribute("aria-label","출입문");
+    e.style.left="calc("+(d[0]-90-4)+"px*var(--sc))";e.style.top="calc("+(d[1]-150-18)+"px*var(--sc))";w.appendChild(e)});
+  grid.appendChild(w)}
+function setLegend(a){var el=document.getElementById("legend");el.innerHTML="";a.forEach(function(x){var s=document.createElement("span"),i=document.createElement("i");if(x[0].charAt(0)===".")i.className=x[0].slice(1);else i.style.background=x[0];s.appendChild(i);s.appendChild(document.createTextNode(x[1]));el.appendChild(s)})}
+function show(b,d){
+  if(cur)cur.setAttribute("aria-pressed","false");b.setAttribute("aria-pressed","true");cur=b;
+  panel.innerHTML='<h2>'+d.L+'열 '+d.n+'번<span class="badge" style="background:'+(d.wc?'#2f6fd0':'#7a6670')+'">'+(d.wc?'장애인석':'일반석')+'</span></h2><div class="photo">이 좌석의 시야 사진을 준비하고 있어요.<br>사진이 들어오면 여기에 보여드려요.</div>';
+  panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+var SZ=[[24,24,3],[30,28,4],[38,34,5],[44,40,5],[56,50,6]],zi=3;
+function fit(){if(HALL&&HALL.abs){scr.style.width=Math.round(grid.firstChild.offsetWidth*0.5)+"px";return}var r0=grid.querySelector(".row");if(!r0)return;var rw=r0.offsetWidth;grid.querySelectorAll(".rgap").forEach(function(e){e.style.width=rw+"px"});scr.style.width=(HALL&&HALL.sw?Math.round(rw*HALL.sw):420)+"px"}
+var SZ2=[0.5,0.65,0.8,1,1.25];
+function setZ(i){var ab=HALL&&HALL.abs;zi=Math.max(0,Math.min((ab?SZ2.length:SZ.length)-1,i));if(ab)h.style.setProperty("--sc",SZ2[zi]);else{var s=SZ[zi];h.style.setProperty("--w",s[0]+"px");h.style.setProperty("--h",s[1]+"px");h.style.setProperty("--g",s[2]+"px")}fit()}
+document.getElementById("zm").onclick=function(){setZ(zi-1)};document.getElementById("zp").onclick=function(){setZ(zi+1)};
+var CH={megabox:["메가박스",[["DOLBY CINEMA","dolby"],["DOLBY VISION+ATMOS"],["MEGA|MX4D"],["MEGA|LED"]]],cgv:["CGV",[["IMAX","imax"],["4DX"],["SCREENX"],["SCREENX(LED)"]]],lotte:["롯데시네마",[["SPLEX(수퍼플렉스)","splex"],["SMX4D(수퍼|MX4D)"],["광음시네마"],["광음LED"]]]};
+var HALLS={"coex-dolby":{t:"코엑스 메가박스 돌비시네마 좌석 시야",bk:"#dolby",bt:"← DOLBY CINEMA",f:buildDolby,ch:"megabox",lz:false,zi:3,lg:[["var(--nbg)","일반석"],["var(--wbg)","장애인석"]]},"yongsan-imax":{t:"CGV 용산아이파크몰 IMAX 좌석 시야",bk:"#imax",bt:"← IMAX",f:buildImax,ch:"cgv",lz:true,zi:1,sw:0.5,lg:[["var(--nbg)","일반석"],["var(--wbg)","장애인석"],[".lzi","라이트존"]]},"wt-splex":{t:"롯데시네마 월드타워 SPLEX(수퍼플렉스) 좌석 시야",bk:"#splex",bt:"← SPLEX(수퍼플렉스)",f:buildLotte,ch:"lotte",lz:false,abs:true,zi:2,lg:[["#688a8a","빈백"],["#ac9884","소파 베드"],["#50689c","스탠다드 리클라이너"],["#d4a85c","스위트 리클라이너"],["#7062aa","스튜디오 부스"],["#4f7456","장애인석"]]}};
+var PAGES=["home","chain","dolby","imax","splex","seat"],SUB={dolby:"megabox",imax:"cgv",splex:"lotte"};
+function route(){
+  var s=location.hash.slice(1),isCh=!!CH[s],hl=HALLS[s],view=hl?"seat":isCh?"chain":(SUB[s]?s:"home"),cn=hl?hl.ch:isCh?s:(SUB[s]||"");
+  PAGES.forEach(function(i){document.getElementById(i).hidden=(i!==view)});document.querySelector(".hero").hidden=view!=="home";
+  if(isCh){document.getElementById("chain-title").textContent=CH[s][0]+" 특별관";var box=document.getElementById("chain-list");box.innerHTML="";CH[s][1].forEach(function(it,i){var e=document.createElement(it[1]?"a":"div");e.className="item rise"+(it[1]?" on":"");if(it[1])e.href="#"+it[1];e.style.animationDelay=(0.2+i*0.3)+"s";e.innerHTML="<b></b><span></span>";e.firstChild.textContent=it[0];e.lastChild.textContent=it[1]?"보기 →":"준비 중";box.appendChild(e)})}
+  document.querySelectorAll(".top nav a").forEach(function(a){if(a.getAttribute("href")==="#"+cn)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(hl){HALL=hl;grid.innerHTML="";cur=null;panel.innerHTML=PANEL0;hl.f();document.getElementById("seat-title").textContent=hl.t;var bk=document.getElementById("seat-back");bk.href=hl.bk;bk.textContent=hl.bt;setLegend(hl.lg);document.getElementById("lznote").hidden=!hl.lz;setZ(hl.zi);h.scrollLeft=(h.scrollWidth-h.clientWidth)/2}
+  window.scrollTo(0,0)}
+var TH=document.getElementById("theme"),mq=window.matchMedia("(prefers-color-scheme: dark)"),root=document.documentElement;
+function eff(){return root.getAttribute("data-theme")||(mq.matches?"dark":"light")}
+function paint(){var dk=eff()==="dark";TH.textContent=dk?"\u2600":"\u263e";TH.setAttribute("aria-label",dk?"라이트 모드로 전환":"다크 모드로 전환")}
+try{var sv=localStorage.getItem("mm-theme");if(sv)root.setAttribute("data-theme",sv)}catch(e){}
+TH.onclick=function(){var n=eff()==="dark"?"light":"dark";root.setAttribute("data-theme",n);try{localStorage.setItem("mm-theme",n)}catch(e){}paint()};
+if(mq.addEventListener)mq.addEventListener("change",paint);paint();
+window.addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
