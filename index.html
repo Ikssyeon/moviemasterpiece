@@ -294,19 +294,23 @@ function enable(it){
   b.setAttribute("aria-label",it.L+"열 "+it.n+"번 시야 사진 있음");
   b.onclick=function(){show(b,d)}}
 var PHC={},scanId=0;
+function probe(url){
+  return fetch(url,{method:"HEAD",cache:"no-cache"}).then(function(r){
+    return r.ok&&(r.headers.get("content-type")||"").indexOf("image")===0
+  }).catch(function(){return null})}
 function scan(){
   var hl=HALL,id=++scanId,base=photoBase(),cache=PHC[hl.key]||(PHC[hl.key]={});
   var q=SEATS.filter(function(s){return !s.wc}),i=0;
+  /* 이미 있는 걸로 확인된 좌석은 즉시 켜고, 나머지는 사진 본문 없이 헤더만(HEAD) 빠르게 확인 */
+  q.forEach(function(it){if(cache[it.L+it.n]===true)enable(it)});
+  q=q.filter(function(it){return cache[it.L+it.n]!==true});
   function next(){
     if(id!==scanId||i>=q.length)return;
     var it=q[i++],nm=it.L+it.n;
-    if(cache[nm]===true){enable(it);return next()}
-    if(cache[nm]===false)return next();
-    var im=new Image();
-    im.onload=function(){cache[nm]=true;if(id===scanId)enable(it);next()};
-    im.onerror=function(){cache[nm]=false;next()};
-    im.src=base+nm+".jpg"}
-  for(var k=0;k<12;k++)next()}
+    probe(base+nm+".jpg").then(function(ok){
+      if(ok===true){cache[nm]=true;if(id===scanId)enable(it)}
+      next()})}
+  for(var k=0;k<24;k++)next()}
 var SZ=[[24,24,3],[30,28,4],[38,34,5],[44,40,5],[56,50,6]],zi=3;
 function fit(){if(HALL&&HALL.abs){scr.style.width=Math.round(grid.firstChild.offsetWidth*0.5)+"px";return}var r0=grid.querySelector(".row");if(!r0)return;var rw=r0.offsetWidth;grid.querySelectorAll(".rgap").forEach(function(e){e.style.width=rw+"px"});scr.style.width=(HALL&&HALL.sw?Math.round(rw*HALL.sw):420)+"px"}
 var SZ2=[0.5,0.65,0.8,1,1.25];
