@@ -108,6 +108,7 @@ footer a{color:var(--accent);font-weight:600;word-break:break-all}
 .lz-box{position:relative;width:max-content;margin:12px auto 12px;padding:12px 6px 0;border:1.5px solid var(--accent);border-radius:8px}
 .lz-box::before{content:"라이트존";position:absolute;top:-10px;left:12px;background:var(--card);color:var(--accent);font-size:.74rem;font-weight:700;padding:0 6px}
 .legend i.lzi{background:none;border-color:var(--accent)}
+.legend i.phi{background:none;border:2px solid var(--accent)}
 .lznote{margin:12px 2px 0;font-size:.92rem;font-weight:600;color:var(--accent)}
 .hall{--sc:.8}
 .abs{position:relative;width:calc(1530px*var(--sc));height:calc(440px*var(--sc));margin:0 auto}
@@ -180,7 +181,6 @@ footer a{color:var(--accent);font-weight:600;word-break:break-all}
   <a class="back" id="seat-back" href="#dolby">← DOLBY CINEMA</a>
   <h1 id="seat-title">코엑스 메가박스 돌비시네마 좌석 시야</h1>
   <p class="sub">색이 다른 좌석을 누르면 시야 사진을 볼 수 있어요.</p>
-  <div class="note">시안 단계예요. 시야 사진 좌석 표시는 예시이고, 실제 사진이 준비되면 교체해요.</div>
   <div class="legend" id="legend"></div>
   <div class="zoom"><span>크기</span><button type="button" id="zm" aria-label="작게">−</button><button type="button" id="zp" aria-label="크게">+</button></div>
   <div class="hall" id="hall" role="group" aria-label="좌석 배치도">
@@ -219,11 +219,13 @@ function aisle(){var a=document.createElement("span");a.className="aisle";return
 var ICO_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h12M11 8l4 4-4 4M19 4v16M16 4h6M16 20h6"/></svg>',ICO_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H9M13 8l-4 4 4 4M5 4v16M2 4h6M2 20h6"/></svg>';
 
 function door(side){var s=document.createElement("span");s.className="door";s.setAttribute("role","img");s.setAttribute("aria-label","출입구");s.innerHTML=side==="L"?ICO_L:ICO_R;return s}
-function mkSeat(L,n,wc,ph){
-  var d={wc:wc,ph:ph,L:L,n:n},bt=document.createElement("button");
-  bt.type="button";bt.className="seat "+(wc?"w":(ph?"p":"n"));bt.textContent=L+n;
-  bt.setAttribute("aria-label",L+"열 "+n+"번 "+(wc?"장애인석":(ph?"시야 사진 좌석":"일반석")));bt.setAttribute("aria-pressed","false");
-  if(ph&&!wc){bt.onclick=function(){show(bt,d)}}else{bt.classList.add("off");bt.tabIndex=-1;bt.setAttribute("aria-disabled","true")}
+var SEATS=[];
+function mkSeat(L,n,wc){
+  var bt=document.createElement("button");
+  bt.type="button";bt.className="seat "+(wc?"w":"n")+" off";bt.textContent=L+n;
+  bt.setAttribute("aria-label",L+"열 "+n+"번 "+(wc?"장애인석":"일반석"));bt.setAttribute("aria-pressed","false");
+  bt.tabIndex=-1;bt.setAttribute("aria-disabled","true");
+  SEATS.push({el:bt,L:L,n:n,wc:wc,lt:false});
   return bt}
 function buildDolby(){
   var top=document.createElement("div");top.className="rgap dtop";top.appendChild(door("R"));grid.appendChild(top);
@@ -236,8 +238,8 @@ function buildDolby(){
       var ex=[];for(var c=1;c<=8;c++){if(rg&&c>=rg[0]&&c<=rg[1]&&holes.indexOf(c)<0)ex.push(c)}
       for(var c=1;c<=8;c++){
         if(ex.indexOf(c)<0){blk.appendChild(sp());continue}
-        var num=b*8+c,ph=(c===ex[0]||c===ex[ex.length-1]||(b===1&&c===5));
-        blk.appendChild(mkSeat(L,num,(L==="L"&&(num===1||num===24)),ph));
+        var num=b*8+c;
+        blk.appendChild(mkSeat(L,num,(L==="L"&&(num===1||num===24))));
       }
       row.appendChild(blk)}
     grid.appendChild(row)})}
@@ -251,54 +253,71 @@ function buildImax(){
       var chs=bs.split(""),ex=[];chs.forEach(function(ch,x){if(ch!==".")ex.push(x)});var mid=Math.floor(chs.length/2);
       chs.forEach(function(ch,x){idx++;
         if(ch==="."){blk.appendChild(sp());return}
-        blk.appendChild(mkSeat(L,idx,ch==="w",(((b===0||b===4)?((L==="K"||L==="N")&&(b===0?x===1:x===0)):(x===ex[0]||x===ex[ex.length-1]||(b===2&&x===mid))))))});
+        blk.appendChild(mkSeat(L,idx,ch==="w"))});
       row.appendChild(blk)});
     if(i<2){if(!box){box=document.createElement("div");box.className="lz-box";grid.appendChild(box)}box.appendChild(row)}else grid.appendChild(row)})}
 var LT=[["A",175,[[5,290,"a"],[6,322,"a"],[7,353,"a"],[8,385,"a"],[12,537,"a"],[13,569,"a"],[14,600,"a"],[15,632,"a"],[16,664,"a"],[17,696,"a"],[20,816,"a"],[21,847,"a"],[22,879,"a"],[23,911,"a"],[24,942,"a"],[25,974,"a"],[27,1062,"a"],[28,1094,"a"],[29,1125,"a"],[30,1157,"a"],[31,1189,"a"],[32,1220,"a"],[36,1373,"a"],[37,1405,"a"],[38,1436,"a"],[39,1468,"a"]]],["B",208,[[3,226,"b"],[4,258,"b"],[5,290,"b"],[6,322,"b"],[7,353,"b"],[8,385,"b"],[10,473,"b"],[11,505,"b"],[12,537,"b"],[13,569,"b"],[14,600,"b"],[15,632,"b"],[16,664,"b"],[17,696,"b"],[19,784,"b"],[20,816,"b"],[21,847,"b"],[22,879,"b"],[23,911,"b"],[24,942,"b"],[25,974,"b"],[26,1006,"b"],[27,1062,"b"],[28,1094,"b"],[29,1125,"b"],[30,1157,"b"],[31,1189,"b"],[32,1220,"b"],[33,1252,"b"],[34,1284,"b"],[36,1373,"b"],[37,1405,"b"],[38,1436,"b"],[39,1468,"b"],[40,1500,"b"],[41,1532,"b"]]],["C",240,[[1,163,"c"],[2,195,"c"],[3,226,"c"],[4,258,"c"],[5,290,"c"],[6,322,"c"],[7,353,"c"],[8,385,"c"],[9,441,"c"],[10,473,"c"],[11,505,"c"],[12,537,"c"],[13,569,"c"],[14,600,"c"],[15,632,"c"],[16,664,"c"],[17,696,"c"],[18,752,"c"],[19,784,"c"],[20,816,"c"],[21,847,"c"],[22,879,"c"],[23,911,"c"],[24,942,"c"],[25,974,"c"],[26,1006,"c"],[27,1062,"c"],[28,1094,"c"],[29,1125,"c"],[30,1157,"c"],[31,1189,"c"],[32,1220,"c"],[33,1252,"c"],[34,1284,"c"],[35,1316,"c"],[36,1373,"c"],[37,1405,"c"],[38,1436,"c"],[39,1468,"c"],[40,1500,"c"],[41,1532,"c"],[42,1563,"c"],[43,1595,"c"]]],["D",272,[[1,163,"c"],[2,195,"c"],[3,226,"c"],[4,258,"c"],[5,290,"c"],[6,322,"c"],[7,353,"c"],[8,385,"c"],[9,441,"c"],[10,473,"c"],[11,505,"c"],[12,537,"c"],[13,569,"c"],[14,600,"c"],[15,632,"c"],[16,664,"c"],[17,696,"c"],[18,752,"c"],[19,784,"c"],[20,816,"c"],[21,847,"c"],[22,879,"c"],[23,911,"c"],[24,942,"c"],[25,974,"c"],[26,1006,"c"],[27,1062,"c"],[28,1094,"c"],[29,1125,"c"],[30,1157,"c"],[31,1189,"c"],[32,1220,"c"],[33,1252,"c"],[34,1284,"c"],[35,1316,"c"],[36,1373,"c"],[37,1405,"c"],[38,1436,"c"],[39,1468,"c"],[40,1500,"c"],[41,1532,"c"],[42,1563,"c"],[43,1595,"c"]]],["E",304,[[1,163,"c"],[2,195,"c"],[3,226,"c"],[4,258,"c"],[5,290,"c"],[6,322,"c"],[7,353,"c"],[8,385,"c"],[9,441,"c"],[10,473,"c"],[11,505,"c"],[12,537,"c"],[13,569,"c"],[14,600,"c"],[15,632,"c"],[16,664,"c"],[17,696,"c"],[18,752,"c"],[19,784,"c"],[20,816,"c"],[21,847,"c"],[22,879,"c"],[23,911,"c"],[24,942,"c"],[25,974,"c"],[26,1006,"c"],[27,1062,"c"],[28,1094,"c"],[29,1125,"c"],[30,1157,"c"],[31,1189,"c"],[32,1220,"c"],[33,1252,"c"],[34,1284,"c"],[35,1316,"c"],[36,1373,"c"],[37,1405,"c"],[38,1436,"c"],[39,1468,"c"],[40,1500,"c"],[41,1532,"c"],[42,1563,"c"],[43,1595,"c"]]],["F",336,[[1,163,"c"],[2,195,"c"],[3,226,"c"],[4,258,"c"],[5,290,"c"],[6,322,"c"],[7,353,"c"],[8,385,"c"],[11,470,"k"],[12,503,"k"],[13,556,"k"],[14,588,"k"],[15,640,"k"],[16,672,"k"],[20,782,"k"],[21,814,"k"],[22,866,"k"],[23,898,"k"],[24,951,"k"],[25,983,"k"],[28,1085,"k"],[29,1117,"k"],[30,1169,"k"],[31,1201,"k"],[32,1253,"k"],[33,1285,"k"],[36,1373,"c"],[37,1405,"c"],[38,1436,"c"],[39,1468,"c"],[40,1500,"c"],[41,1532,"c"],[42,1563,"c"],[43,1595,"c"]]],["G",405,[[1,163,"c"],[2,195,"c"],[3,226,"c"],[4,258,"c"],[5,290,"c"],[6,322,"c"],[7,353,"c"],[8,385,"c"],[11,470,"k"],[12,503,"k"],[13,556,"k"],[14,588,"k"],[15,640,"k"],[16,672,"k"],[20,782,"k"],[21,814,"k"],[22,866,"k"],[23,898,"k"],[24,951,"k"],[25,983,"k"],[28,1085,"k"],[29,1117,"k"],[30,1169,"k"],[31,1201,"k"],[32,1253,"k"],[33,1285,"k"],[36,1373,"c"],[37,1405,"c"],[38,1436,"c"],[39,1468,"c"],[40,1500,"c"],[41,1532,"c"],[42,1563,"c"],[43,1595,"c"]]],["H",464,[[5,290,"w"],[6,322,"w"],[7,353,"w"],[12,537,"p"],[13,569,"p"],[14,600,"p"],[15,632,"p"],[21,847,"p"],[22,879,"p"],[23,911,"p"],[24,942,"p"],[29,1125,"p"],[30,1157,"p"],[31,1189,"p"],[32,1220,"p"],[36,1373,"p"],[37,1405,"p"],[38,1436,"p"]]],["I",554,[[5,352,"p"],[6,384,"p"],[9,504,"p"],[10,537,"p"],[14,664,"p"],[15,696,"p"],[18,816,"p"],[19,848,"p"],[22,943,"p"],[23,975,"p"],[27,1126,"p"],[28,1158,"p"],[31,1253,"p"],[32,1285,"p"],[34,1348,"p"],[35,1380,"p"],[38,1500,"p"],[39,1532,"p"]]]],DOORS=[[105, 142, "]"], [100, 365, "]"], [153, 500, "]"], [655, 500, "]"], [1087, 500, "]"], [1587, 500, "]"]];
 function bi(x){return x<410?0:x<725?1:x<1040?2:x<1345?3:4}
 function buildLotte(){
   var w=document.createElement("div");w.className="abs";
-  LT.forEach(function(r){var g=[[],[],[],[],[]];r[2].forEach(function(s){g[bi(s[1])].push(s)});
-    g.forEach(function(a,i){if(!a.length)return;a[0][3]=1;a[a.length-1][3]=1;if(i===2)a[Math.floor(a.length/2)][3]=1});var pv=r[2].filter(function(s){return s[2]==="p"}),sets=[],cs=null;pv.forEach(function(s,i){if(!cs||s[1]-pv[i-1][1]>40){cs=[];sets.push(cs)}cs.push(s);s[3]=0});sets.forEach(function(a){a[a.length>=3?Math.floor(a.length/2):0][3]=1});
-    r[2].forEach(function(s){var ph=!!s[3]&&s[2]!=="w",bt=document.createElement("button"),d={L:r[0],n:s[0],wc:s[2]==="w"};
-      bt.type="button";bt.className="ls t-"+s[2]+(ph?" ph":"");bt.textContent=r[0]+s[0];
+  LT.forEach(function(r){
+    r[2].forEach(function(s){var wc=s[2]==="w",bt=document.createElement("button");
+      bt.type="button";bt.className="ls t-"+s[2];bt.textContent=r[0]+s[0];
       bt.style.left="calc("+(s[1]-90-14)+"px*var(--sc))";bt.style.top="calc("+(r[1]-150-11)+"px*var(--sc))";
-      bt.setAttribute("aria-label",r[0]+"열 "+s[0]+"번"+(d.wc?" 장애인석":""));bt.setAttribute("aria-pressed","false");
-      if(ph){bt.onclick=function(){show(bt,d)}}else{bt.tabIndex=-1;bt.setAttribute("aria-disabled","true")}
+      bt.setAttribute("aria-label",r[0]+"열 "+s[0]+"번"+(wc?" 장애인석":""));bt.setAttribute("aria-pressed","false");
+      bt.tabIndex=-1;bt.setAttribute("aria-disabled","true");
+      SEATS.push({el:bt,L:r[0],n:s[0],wc:wc,lt:true});
       w.appendChild(bt)})});
   DOORS.forEach(function(d){var e=document.createElement("span");e.className="ltd"+(d[2]==="["?" l":"");e.setAttribute("role","img");e.setAttribute("aria-label","출입문");
     e.style.left="calc("+(d[0]-90-4)+"px*var(--sc))";e.style.top="calc("+(d[1]-150-18)+"px*var(--sc))";w.appendChild(e)});
   grid.appendChild(w)}
 function setLegend(a){var el=document.getElementById("legend");el.innerHTML="";a.forEach(function(x){var s=document.createElement("span"),i=document.createElement("i");if(x[0].charAt(0)===".")i.className=x[0].slice(1);else i.style.background=x[0];s.appendChild(i);s.appendChild(document.createTextNode(x[1]));el.appendChild(s)})}
+function photoBase(){return "photos/"+HALL.ch+"/"+HALL.key+"/"}
 function show(b,d){
   if(cur)cur.setAttribute("aria-pressed","false");b.setAttribute("aria-pressed","true");cur=b;
   var nm=d.L+d.n;
   panel.innerHTML='<h2>'+d.L+'열 '+d.n+'번<span class="badge" style="background:'+(d.wc?'#2f6fd0':'#7a6670')+'">'+(d.wc?'장애인석':'일반석')+'</span></h2><div class="photo" id="pbox">사진을 불러오는 중이에요…</div>';
   var pb=document.getElementById("pbox"),img=new Image();
   img.alt=nm+" 좌석에서 본 시야";
-  img.onload=function(){pb.className="photo has";pb.innerHTML="";pb.appendChild(img)};
-  img.onerror=function(){pb.innerHTML="이 좌석의 시야 사진을 준비하고 있어요.<br>사진이 들어오면 여기에 보여드려요."};
-  img.src="photos/"+HALL.key+"/"+nm+".jpg";
-  var ex=["jpg","jpeg","png","webp"],ei=0,im=new Image();im.alt=d.L+d.n+"번 시야 사진";
-  im.onload=function(){if(cur!==b)return;var ph=panel.querySelector(".photo");if(ph){ph.innerHTML="";ph.appendChild(im)}};
-  im.onerror=function(){ei++;if(ei<ex.length)im.src="photos/"+HALL.key+"/"+d.L+d.n+"."+ex[ei]};
-  im.src="photos/"+HALL.key+"/"+d.L+d.n+"."+ex[0];
+  img.onload=function(){if(cur!==b)return;pb.className="photo has";pb.innerHTML="";pb.appendChild(img)};
+  img.onerror=function(){if(cur!==b)return;pb.innerHTML="사진을 불러오지 못했어요.<br>잠시 후 다시 눌러 주세요."};
+  img.src=photoBase()+nm+".jpg";
   panel.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
+function enable(it){
+  var b=it.el,d={L:it.L,n:it.n,wc:false};
+  if(it.lt){b.classList.add("ph")}else{b.classList.remove("off","n");b.classList.add("p")}
+  b.tabIndex=0;b.removeAttribute("aria-disabled");
+  b.setAttribute("aria-label",it.L+"열 "+it.n+"번 시야 사진 있음");
+  b.onclick=function(){show(b,d)}}
+var PHC={},scanId=0;
+function scan(){
+  var hl=HALL,id=++scanId,base=photoBase(),cache=PHC[hl.key]||(PHC[hl.key]={});
+  var q=SEATS.filter(function(s){return !s.wc}),i=0;
+  function next(){
+    if(id!==scanId||i>=q.length)return;
+    var it=q[i++],nm=it.L+it.n;
+    if(cache[nm]===true){enable(it);return next()}
+    if(cache[nm]===false)return next();
+    var im=new Image();
+    im.onload=function(){cache[nm]=true;if(id===scanId)enable(it);next()};
+    im.onerror=function(){cache[nm]=false;next()};
+    im.src=base+nm+".jpg"}
+  for(var k=0;k<12;k++)next()}
 var SZ=[[24,24,3],[30,28,4],[38,34,5],[44,40,5],[56,50,6]],zi=3;
 function fit(){if(HALL&&HALL.abs){scr.style.width=Math.round(grid.firstChild.offsetWidth*0.5)+"px";return}var r0=grid.querySelector(".row");if(!r0)return;var rw=r0.offsetWidth;grid.querySelectorAll(".rgap").forEach(function(e){e.style.width=rw+"px"});scr.style.width=(HALL&&HALL.sw?Math.round(rw*HALL.sw):420)+"px"}
 var SZ2=[0.5,0.65,0.8,1,1.25];
 function setZ(i){var ab=HALL&&HALL.abs;zi=Math.max(0,Math.min((ab?SZ2.length:SZ.length)-1,i));if(ab)h.style.setProperty("--sc",SZ2[zi]);else{var s=SZ[zi];h.style.setProperty("--w",s[0]+"px");h.style.setProperty("--h",s[1]+"px");h.style.setProperty("--g",s[2]+"px")}fit()}
 document.getElementById("zm").onclick=function(){setZ(zi-1)};document.getElementById("zp").onclick=function(){setZ(zi+1)};
 var CH={megabox:["메가박스",[["DOLBY CINEMA","dolby"],["DOLBY VISION+ATMOS"],["MEGA|MX4D"],["MEGA|LED"]]],cgv:["CGV",[["IMAX","imax"],["4DX"],["SCREENX"],["SCREENX(LED)"]]],lotte:["롯데시네마",[["SPLEX(수퍼플렉스)","splex"],["SMX4D(수퍼|MX4D)"],["광음시네마"],["광음LED"]]]};
-var HALLS={"coex-dolby":{t:"코엑스 메가박스 돌비시네마 좌석 시야",bk:"#dolby",bt:"← DOLBY CINEMA",f:buildDolby,ch:"megabox",lz:false,zi:3,lg:[["var(--nbg)","일반석"],["var(--wbg)","장애인석"]]},"yongsan-imax":{t:"CGV 용산아이파크몰 IMAX 좌석 시야",bk:"#imax",bt:"← IMAX",f:buildImax,ch:"cgv",lz:true,zi:1,sw:0.5,lg:[["var(--nbg)","일반석"],["var(--wbg)","장애인석"],[".lzi","라이트존"]]},"wt-splex":{t:"롯데시네마 월드타워 SPLEX(수퍼플렉스) 좌석 시야",bk:"#splex",bt:"← SPLEX(수퍼플렉스)",f:buildLotte,ch:"lotte",lz:false,abs:true,zi:2,lg:[["#688a8a","빈백"],["#ac9884","소파 베드"],["#50689c","스탠다드 리클라이너"],["#d4a85c","스위트 리클라이너"],["#7062aa","스튜디오 부스"],["#4f7456","장애인석"]]}};
+var HALLS={"coex-dolby":{t:"코엑스 메가박스 돌비시네마 좌석 시야",bk:"#dolby",bt:"← DOLBY CINEMA",f:buildDolby,ch:"megabox",lz:false,zi:3,lg:[["var(--nbg)","일반석"],["var(--pbg)","시야 사진 있음"],["var(--wbg)","장애인석"]]},"yongsan-imax":{t:"CGV 용산아이파크몰 IMAX 좌석 시야",bk:"#imax",bt:"← IMAX",f:buildImax,ch:"cgv",lz:true,zi:1,sw:0.5,lg:[["var(--nbg)","일반석"],["var(--pbg)","시야 사진 있음"],["var(--wbg)","장애인석"],[".lzi","라이트존"]]},"wt-splex":{t:"롯데시네마 월드타워 SPLEX(수퍼플렉스) 좌석 시야",bk:"#splex",bt:"← SPLEX(수퍼플렉스)",f:buildLotte,ch:"lotte",lz:false,abs:true,zi:2,lg:[["#688a8a","빈백"],["#ac9884","소파 베드"],["#50689c","스탠다드 리클라이너"],["#d4a85c","스위트 리클라이너"],["#7062aa","스튜디오 부스"],["#4f7456","장애인석"],[".phi","시야 사진 있음"]]}};
 var PAGES=["home","chain","dolby","imax","splex","seat"],SUB={dolby:"megabox",imax:"cgv",splex:"lotte"};
 function route(){
   var s=location.hash.slice(1),isCh=!!CH[s],hl=HALLS[s],view=hl?"seat":isCh?"chain":(SUB[s]?s:"home"),cn=hl?hl.ch:isCh?s:(SUB[s]||"");
   PAGES.forEach(function(i){document.getElementById(i).hidden=(i!==view)});document.querySelector(".hero").hidden=view!=="home";
   if(isCh){document.getElementById("chain-title").textContent=CH[s][0]+" 특별관";var box=document.getElementById("chain-list");box.innerHTML="";CH[s][1].forEach(function(it,i){var e=document.createElement(it[1]?"a":"div");e.className="item rise"+(it[1]?" on":"");if(it[1])e.href="#"+it[1];e.style.animationDelay=(0.2+i*0.3)+"s";e.innerHTML="<b></b><span></span>";e.firstChild.textContent=it[0];e.lastChild.textContent=it[1]?"보기 →":"준비 중";box.appendChild(e)})}
   document.querySelectorAll(".top nav a").forEach(function(a){if(a.getAttribute("href")==="#"+cn)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  if(hl){HALL=hl;hl.key=s;hl.key=s;grid.innerHTML="";cur=null;panel.innerHTML=PANEL0;hl.f();document.getElementById("seat-title").textContent=hl.t;var bk=document.getElementById("seat-back");bk.href=hl.bk;bk.textContent=hl.bt;setLegend(hl.lg);document.getElementById("lznote").hidden=!hl.lz;setZ(hl.zi);h.scrollLeft=(h.scrollWidth-h.clientWidth)/2}
+  if(hl){HALL=hl;hl.key=s;hl.key=s;grid.innerHTML="";cur=null;SEATS=[];panel.innerHTML=PANEL0;hl.f();scan();document.getElementById("seat-title").textContent=hl.t;var bk=document.getElementById("seat-back");bk.href=hl.bk;bk.textContent=hl.bt;setLegend(hl.lg);document.getElementById("lznote").hidden=!hl.lz;setZ(hl.zi);h.scrollLeft=(h.scrollWidth-h.clientWidth)/2}
   window.scrollTo(0,0)}
 var TH=document.getElementById("theme"),mq=window.matchMedia("(prefers-color-scheme: dark)"),root=document.documentElement;
 function eff(){return root.getAttribute("data-theme")||(mq.matches?"dark":"light")}
